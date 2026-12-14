@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>생물 실험 퀴즈 랭킹전</title>
+<meta name="claude:search" content="골든아워 동아리가 만든 생물 실험 5개 주제(적혈구 삼투압, 헤마토크릿, DNA 추출, 세포 크기 측정, 인디고카민 산화환원)의 10문항 퀴즈입니다. 닉네임을 입력하고 풀면 맞힌 개수가 나오고, 여러 명이 동시에 참여해 실시간 랭킹을 볼 수 있습니다. 밝고 깔끔한 모바일 친화 디자인입니다.">
+<style>
+:root{
+  --bg:#f4f7f6;--card:#ffffff;--text:#1d2b27;--muted:#6a7b76;--border:#dbe4e1;
+  --accent:#2f7d6d;--accent-text:#ffffff;--ok:#1f8a4c;--ok-bg:#e3f5ea;--bad:#c23b3b;--bad-bg:#fbe7e7;--me:#fff4cf;
+  color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101816;--card:#1a2522;--text:#e7f0ed;--muted:#92a59f;--border:#2c3b37;
+    --accent:#4fb59f;--accent-text:#0c1513;--ok:#5fd08b;--ok-bg:#183626;--bad:#ff8c8c;--bad-bg:#3d2020;--me:#3b3516;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101816;--card:#1a2522;--text:#e7f0ed;--muted:#92a59f;--border:#2c3b37;
+  --accent:#4fb59f;--accent-text:#0c1513;--ok:#5fd08b;--ok-bg:#183626;--bad:#ff8c8c;--bad-bg:#3d2020;--me:#3b3516;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.5;min-height:100%}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:24px;margin:8px 0 4px}
+.sub{color:var(--muted);margin:0 0 20px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:16px}
+.card h2{font-size:16px;margin:0 0 12px}
+label{font-size:14px;color:var(--muted);display:block;margin-bottom:6px}
+input[type=text]{width:100%;font-size:17px;padding:13px 14px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);outline:none}
+input[type=text]:focus{border-color:var(--accent)}
+button{font:inherit;cursor:pointer}
+.btn{width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-text);font-size:17px;font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin-top:6px}
+.hide{display:none!important}
+.topbar{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;margin-bottom:8px}
+.bar{height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.bar>i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.tag{display:inline-block;font-size:12px;color:var(--accent);font-weight:700;margin-bottom:6px}
+.q{font-size:18px;font-weight:700;margin:0 0 16px;word-break:keep-all}
+.opt{display:block;width:100%;text-align:left;padding:13px 14px;margin-bottom:10px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:16px;word-break:keep-all}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.opt:disabled{cursor:default}
+.fb{margin-top:6px;font-weight:700;font-size:15px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.score{text-align:center}
+.score .big{font-size:56px;font-weight:800;color:var(--accent);line-height:1.1}
+.score .msg{color:var(--muted);margin-top:4px}
+.rank{list-style:none;margin:0;padding:0}
+.rank li{display:flex;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid var(--border)}
+.rank li:last-child{border-bottom:0}
+.rank li.me{background:var(--me);border-radius:10px}
+.rank .no{width:32px;text-align:center;font-weight:700;color:var(--muted)}
+.rank .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.rank .sc{font-weight:800;color:var(--accent)}
+.rank .tm{font-size:12px;color:var(--muted);width:44px;text-align:right}
+.note{color:var(--muted);font-size:13px;text-align:center;padding:12px 0}
+.live{font-size:12px;color:var(--ok);font-weight:600}
+.by{display:inline-block;font-size:12px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:2px 10px;margin-bottom:6px}
+.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="home">
+    <div class="by">골든아워 동아리 제작</div>
+    <h1>🧪 생물 실험 퀴즈 랭킹전</h1>
+    <p class="sub">닉네임을 입력하고 10문제를 풀어 보세요. 맞힌 개수가 높은 순으로 랭킹이 매겨져요.</p>
+    <div class="card">
+      <label for="nick">닉네임 (최대 12자)</label>
+      <input type="text" id="nick" maxlength="12" autocomplete="off" placeholder="예: 세포왕">
+      <div class="err" id="nickErr"></div>
+      <button class="btn" id="startBtn">퀴즈 시작</button>
+    </div>
+    <div class="card">
+      <h2>🏆 실시간 랭킹 <span class="live" id="liveHome"></span></h2>
+      <div id="rankHome"></div>
+    </div>
+  </section>
+
+  <section id="quiz" class="hide">
+    <div class="topbar"><span id="who"></span><span id="prog"></span></div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="card">
+      <div class="tag" id="qTag"></div>
+      <p class="q" id="qText"></p>
+      <div id="qBody"></div>
+      <div class="fb" id="qFb"></div>
+      <button class="btn hide" id="nextBtn">다음 문제</button>
+    </div>
+  </section>
+
+  <section id="result" class="hide">
+    <div class="card score">
+      <div class="msg" id="rWho"></div>
+      <div class="big" id="rScore"></div>
+      <div class="msg" id="rMsg"></div>
+      <div class="msg" id="rRank" style="margin-top:10px;font-weight:700;color:var(--text)"></div>
+      <div class="err" id="saveErr"></div>
+    </div>
+    <div class="card">
+      <h2>🏆 실시간 랭킹 <span class="live" id="liveRes"></span></h2>
+      <div id="rankRes"></div>
+    </div>
+    <button class="btn" id="retryBtn">다시 도전하기</button>
+  </section>
+
+  <div class="foot">🧪 골든아워 동아리에서 만든 퀴즈입니다</div>
+
+</div>
+
+<script>
+const QS=[
+ {g:"1. 적혈구 삼투압 실험",q:"물과 소금의 농도가 적혈구 안과 같은 용액에 적혈구를 넣었을 때 나타나는 모습으로 알맞은 것은?",o:["물이 빠져나가 적혈구가 쪼그라든다.","물이 들어와 적혈구가 터진다.","적혈구 모양과 크기가 거의 변하지 않는다.","적혈구가 스스로 분열한다."],a:2},
+ {g:"1. 적혈구 삼투압 실험",q:"적혈구 안과 바깥의 물이 이동하는 힘이 같아 모양 변화가 없는 용액을 무엇이라고 부르는지 세 글자로 적어 보세요.",s:["등장액"],hint:"세 글자로 입력"},
+ {g:"2. 헤마토크릿 실험",q:"헤마토크릿 수치에 대한 설명으로 가장 알맞은 것은?",o:["혈액 속에서 적혈구가 차지하는 비율을 나타낸다.","혈액 속에 들어 있는 산소의 양을 나타낸다.","혈액이 굳는 속도를 나타낸다.","백혈구의 개수를 나타낸다."],a:0},
+ {g:"2. 헤마토크릿 실험",q:"체내 수분이 줄어들어 혈액이 진해졌을 때, 헤마토크릿 수치의 변화로 알맞은 것은?",o:["낮아진다.","높아진다.","변하지 않는다.","항상 0이 된다."],a:1},
+ {g:"3. 브로콜리와 구강세포 DNA 추출 실험",q:"브로콜리 같은 식물 세포에는 동물 세포인 구강세포와 달리 세포 바깥을 감싸는 단단한 막이 있습니다. 이 구조물의 이름을 적어 보세요.",s:["세포벽"],hint:"구조물 이름 입력"},
+ {g:"3. 브로콜리와 구강세포 DNA 추출 실험",q:"물속에 녹아 있는 DNA가 띠는 전기적 성질로 알맞은 것은?",o:["(+)전하","(-)전하","전기적 성질이 아예 없다.","온도에 따라 계속 바뀐다."],a:1},
+ {g:"4. 세포크기 및 모양 측정 관찰 실험",q:"현미경으로 작은 물체의 길이를 잴 때 사용하는 ‘대물마이크로미터’의 눈금 한 칸의 실제 길이는 얼마인가요?",o:["1 μm","10 μm","100 μm","1000 μm"],a:1},
+ {g:"4. 세포크기 및 모양 측정 관찰 실험",q:"현미경을 더 높은 배율로 맞추어 세포를 크게 확대해 볼 때, 접안마이크로미터 눈금 한 칸이 나타내는 실제 길이는 어떻게 되나요?",o:["더 짧아진다.","더 길어진다.","항상 똑같다.","사라진다."],a:0},
+ {g:"5. 인디고카민용액의 산화환원 반응 실험",q:"화학에서 물질이 ‘환원’된다는 뜻으로 알맞은 것은?",o:["전자를 얻는 것","전자를 잃는 것","부피가 커지는 것","온도가 올라가는 것"],a:0},
+ {g:"5. 인디고카민용액의 산화환원 반응 실험",q:"인디고카민 산화환원 실험에서 용액을 흔들었을 때 색이 다시 살아나도록 돕는, 물속에 녹아 있는 기체는 무엇인가요?",s:["산소","o2","o₂"],hint:"기체 이름 입력"}
+];
+const NUM=["①","②","③","④"];
+const $=id=>document.getElementById(id);
+const state={nick:"",i:0,score:0,t0:0,locked:false,finished:false,mySec:null,rows:[],dbReady:false,loaded:false,timedOut:false};
+let db=null;
+
+function show(id){["home","quiz","result"].forEach(x=>$(x).classList.toggle("hide",x!==id));window.scrollTo(0,0)}
+
+/* ---------- 랭킹 ---------- */
+function bestRows(){
+  const m=new Map();
+  for(const r of state.rows){
+    const k=String(r.nick||"").trim().toLowerCase();if(!k)continue;
+    const p=m.get(k);
+    if(!p||r.score>p.score||(r.score===p.score&&r.sec<p.sec))m.set(k,r);
+  }
+  return [...m.values()].sort((a,b)=>b.score-a.score||a.sec-b.sec||a.ts-b.ts);
+}
+function fmt(s){const m=Math.floor(s/60),x=s%60;return m+":"+String(x).padStart(2,"0")}
+function renderRank(box){
+  box.textContent="";
+  if(!state.dbReady){
+    const d=document.createElement("div");d.className="note";
+    d.textContent=state.timedOut?"랭킹 서버에 연결하지 못했어요. 잠시 후 다시 열어 보세요.":"랭킹을 불러오는 중…";
+    box.appendChild(d);return;
+  }
+  const rows=bestRows();
+  if(!rows.length){const d=document.createElement("div");d.className="note";d.textContent="아직 기록이 없어요. 첫 번째 도전자가 되어 보세요!";box.appendChild(d);return}
+  const ul=document.createElement("ul");ul.className="rank";
+  const me=state.nick.trim().toLowerCase();
+  rows.slice(0,30).forEach((r,i)=>{
+    const li=document.createElement("li");
+    if(me&&String(r.nick).trim().toLowerCase()===me)li.className="me";
+    const no=document.createElement("span");no.className="no";no.textContent=["🥇","🥈","🥉"][i]||String(i+1);
+    const nm=document.createElement("span");nm.className="nm";nm.textContent=r.nick;
+    const sc=document.createElement("span");sc.className="sc";sc.textContent=r.score+" / "+(r.total||QS.length);
+    const tm=document.createElement("span");tm.className="tm";tm.textContent=fmt(r.sec||0);
+    li.append(no,nm,sc,tm);ul.appendChild(li);
+  });
+  box.appendChild(ul);
+  if(rows.length>30){const d=document.createElement("div");d.className="note";d.textContent="상위 30명만 표시돼요.";box.appendChild(d)}
+}
+function renderAll(){
+  renderRank($("rankHome"));renderRank($("rankRes"));
+  const t=state.dbReady?"● 실시간":"";
+  $("liveHome").textContent=t;$("liveRes").textContent=t;
+  if(state.finished)renderMyRank();
+}
+function renderMyRank(){
+  const rows=bestRows(),me=state.nick.trim().toLowerCase();
+  const idx=rows.findIndex(r=>String(r.nick).trim().toLowerCase()===me);
+  $("rRank").textContent=idx>=0?("현재 "+(idx+1)+"위 / 참가자 "+rows.length+"명"):"";
+}
+
+/* ---------- 퀴즈 ---------- */
+function norm(s){return String(s).replace(/\s+/g,"").toLowerCase()}
+function start(){
+  const n=$("nick").value.trim();
+  if(n.length<1){$("nickErr").textContent="닉네임을 입력해 주세요.";return}
+  $("nickErr").textContent="";
+  Object.assign(state,{nick:n,i:0,score:0,finished:false,t0:Date.now()});
+  $("who").textContent="👤 "+n;
+  show("quiz");renderQ();
+}
+function renderQ(){
+  const q=QS[state.i];state.locked=false;
+  $("prog").textContent=(state.i+1)+" / "+QS.length;
+  $("barFill").style.width=(state.i/QS.length*100)+"%";
+  $("qTag").textContent=q.g;$("qText").textContent=q.q;
+  $("qFb").textContent="";$("qFb").className="fb";
+  $("nextBtn").classList.add("hide");
+  $("nextBtn").textContent=state.i===QS.length-1?"결과 보기":"다음 문제";
+  const body=$("qBody");body.textContent="";
+  if(q.o){
+    q.o.forEach((t,k)=>{
+      const b=document.createElement("button");b.className="opt";b.textContent=NUM[k]+" "+t;
+      b.onclick=()=>answer(k===q.a,b,q);
+      b.dataset.k=k;body.appendChild(b);
+    });
+  }else{
+    const inp=document.createElement("input");inp.type="text";inp.id="sa";inp.placeholder=q.hint||"정답 입력";inp.autocomplete="off";
+    const b=document.createElement("button");b.className="btn";b.textContent="제출";
+    const go=()=>{const v=norm(inp.value);if(!v)return;answer(q.s.map(norm).includes(v),null,q)};
+    b.onclick=go;inp.addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+    body.append(inp,b);setTimeout(()=>inp.focus(),50);
+  }
+}
+function answer(ok,btn,q){
+  if(state.locked)return;state.locked=true;
+  if(ok)state.score++;
+  const fb=$("qFb");
+  if(q.o){
+    [...$("qBody").children].forEach(b=>{
+      b.disabled=true;
+      if(+b.dataset.k===q.a)b.classList.add("ok");
+    });
+    if(!ok&&btn)btn.classList.add("bad");
+    fb.textContent=ok?"정답이에요! 🎉":"아쉬워요. 정답은 "+NUM[q.a]+" "+q.o[q.a];
+  }else{
+    const inp=$("sa");inp.disabled=true;
+    $("qBody").querySelector(".btn").classList.add("hide");
+    fb.textContent=ok?"정답이에요! 🎉":"아쉬워요. 정답은 "+q.s[0];
+  }
+  fb.className="fb "+(ok?"ok":"bad");
+  $("nextBtn").classList.remove("hide");
+}
+function next(){
+  if(state.i<QS.length-1){state.i++;renderQ()}else finish();
+}
+async function finish(){
+  state.finished=true;
+  state.mySec=Math.max(1,Math.round((Date.now()-state.t0)/1000));
+  $("barFill").style.width="100%";
+  $("rWho").textContent=state.nick+" 님의 결과";
+  $("rScore").textContent=state.score+" / "+QS.length;
+  const s=state.score;
+  $("rMsg").textContent=s===10?"만점이에요! 완벽해요 👏":s>=8?"훌륭해요! 거의 다 맞혔어요":s>=5?"좋아요! 조금만 더 복습해 볼까요?":"다시 도전해서 점수를 올려 보세요 💪";
+  $("rRank").textContent="";$("saveErr").textContent="";
+  show("result");renderAll();
+  if(!db){$("saveErr").textContent="랭킹 서버에 연결되지 않아 기록을 저장하지 못했어요.";return}
+  try{
+    await db.collection("scores").add({nick:state.nick,score:state.score,total:QS.length,sec:state.mySec,ts:Date.now()});
+  }catch(e){
+    $("saveErr").textContent="기록 저장에 실패했어요. 공유 링크가 ‘참여 가능(Contributor)’ 권한인지 확인해 주세요.";
+  }
+}
+function retry(){show("home");renderAll()}
+
+/* ---------- 연결 ---------- */
+$("startBtn").onclick=start;
+$("nick").addEventListener("keydown",e=>{if(e.key==="Enter")start()});
+$("nextBtn").onclick=next;
+$("retryBtn").onclick=retry;
+renderAll();
+try{const sv=sessionStorage.getItem("nick");if(sv)$("nick").value=sv}catch(e){}
+$("nick").addEventListener("input",()=>{try{sessionStorage.setItem("nick",$("nick").value)}catch(e){}});
+
+(async function init(){
+  const timer=setTimeout(()=>{if(!state.dbReady){state.timedOut=true;renderAll()}},10000);
+  try{
+    db=window.claude?await window.claude.use("db"):null;
+    if(!db){state.timedOut=true;renderAll();clearTimeout(timer);return}
+    db.collection("scores").orderBy("score","desc").limit(400).onSnapshot(snap=>{
+      if(snap.metadata&&snap.metadata.fromCache&&!state.loaded){/* 캐시는 먼저 보여주되 서버 응답을 기다림 */}
+      else{state.loaded=true;clearTimeout(timer);state.timedOut=false}
+      state.rows=snap.docs.map(d=>d.data());
+      state.dbReady=true;renderAll();
+    },err=>{clearTimeout(timer);state.timedOut=true;state.dbReady=false;renderAll()});
+  }catch(e){clearTimeout(timer);state.timedOut=true;renderAll()}
+})();
+</script>
+</body>
+</html>
